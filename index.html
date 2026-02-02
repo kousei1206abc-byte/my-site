@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中距離トレーニングメニュー（1ヶ月）</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #f8f9fa;
+            --accent: #28a745;
+            --text: #333;
+            --border: #dee2e6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --edit-bg: #fff3cd;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            background: #fdfdfd;
+            line-height: 1.6;
+        }
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--secondary);
+        }
+        h1 {
+            margin: 0;
+            color: var(--primary);
+        }
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        button {
+            padding: 8px 16px;
+            border: 1px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background: var(--primary);
+            color: white;
+        }
+        button.active {
+            background: var(--primary);
+            color: white;
+        }
+        button.danger {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        button.danger:hover {
+            background: #dc3545;
+            color: white;
+        }
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            justify-content: center;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 34px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked+.slider {
+            background-color: var(--accent);
+        }
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+        /* Settings Area */
+        .settings-area {
+            background: var(--secondary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        input[type="date"],
+        input[type="text"],
+        textarea,
+        select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+        }
+        /* Week Tabs */
+        .week-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .week-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            background: #eee;
+        }
+        .week-tab.active {
+            background: white;
+            border-color: var(--border);
+            border-bottom-color: white;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        /* Grid System */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* Day Card */
+        .day-card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            background: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+        }
+        .day-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .day-card.today {
+            border: 2px solid var(--accent);
+            background: #f0fff4;
+        }
+        .day-card.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.2);
+        }
+        .day-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .day-title {
+            font-size: 1rem;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .day-purpose {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+        .day-tags {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            background: #eee;
+            color: #555;
+        }
+        .tag.tag-race {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .tag.tag-rest {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        /* Detail View */
+        .detail-panel {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+        .detail-mode-view,
+        .detail-mode-edit {
+            display: none;
+        }
+        .detail-panel.mode-view .detail-mode-view {
+            display: block;
+        }
+        .detail-panel.mode-edit .detail-mode-edit {
+            display: block;
+        }
+        .detail-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .detail-row {
+            margin-bottom: 15px;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .detail-content {
+            white-space: pre-wrap;
+        }
+        .edit-field {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+        .edit-field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .edit-field.highlight {
+            background: var(--edit-bg);
+            border: 1px solid #ffeeba;
+        }
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+        .btn-save {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        .btn-save:hover {
+            background: #218838;
+        }
+        /* Filter */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .filter-chip {
+            padding: 4px 10px;
+            border-radius: 15px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        /* Modal for Export/Import */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+        }
+        .modal-footer {
+            margin-top: 20px;
+            text-align: right;
+        }
+        /* Disclaimer */
+        .disclaimer-box {
+            background: #fff3f3;
+            border: 1px solid #ffc9c9;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+        .disclaimer-box ul {
+            margin: 5px 0 0 20px;
+            padding: 0;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .schedule-grid {
+                grid-template-columns: repeat(7, 1fr) !important;
+                gap: 5px;
+            }
+            .day-card {
+                min-height: auto;
+                border: 1px solid #000;
+                page-break-inside: avoid;
+            }
+            body {
+                font-size: 10pt;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中距離（800m-1500m）トレーニングメニュー</h1>
+            <p class="subtitle">4週間強化計画</p>
+        </header>
+        <div class="disclaimer-box no-print">
+            <strong>⚠️ 重要な注意点：</strong>
+            <ul>
+                <li>痛みや強い疲労を感じる場合は、メニューを中断して休息してください。</li>
+                <li>睡眠と食事（特に鉄分・炭水化物）を十分に摂ることがトレーニングの効果を高めます。</li>
+                <li>貧血や鉄欠乏の兆候がある場合は無理をせず、医療機関を受診してください。</li>
+                <li>設定ペースは目標タイムや当日のコンディションに合わせて調整してください。</li>
+            </ul>
+        </div>
+        <!-- Controls & Settings -->
+        <div class="settings-area no-print">
+            <div class="form-group">
+                <label>プラン開始日:</label>
+                <input type="date" id="startDateInput">
+            </div>
+            <div class="form-group">
+                <label>目標タイム（1500m）:</label>
+                <input type="text" id="target1500Input" placeholder="例: 3:55.0">
+            </div>
+            <div class="form-group">
+                <label>目標タイム（800m）:</label>
+                <input type="text" id="target800Input" placeholder="例: 1:58.0">
+            </div>
+            <div class="toggle-container">
+                <span>閲覧モード</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modeSwitch">
+                    <span class="slider"></span>
+                </label>
+                <span>編集モード</span>
+            </div>
+            <div class="controls">
+                <button onclick="app.scrollToToday()">今日のメニュー</button>
+                <button onclick="app.showExportModal()">データの書き出し/読み込み</button>
+                <button class="danger" onclick="app.resetData()">初期化</button>
+            </div>
+        </div>
+        <!-- Filters -->
+        <div class="filters no-print">
+            <span style="align-self: center; font-weight: bold; margin-right: 5px;">絞り込み:</span>
+            <div id="filterContainer" style="display:contents;">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+        <!-- Week Tabs -->
+        <div class="week-tabs no-print" id="weekTabs">
+            <button class="week-tab active" onclick="app.setWeek(0)">Week 1</button>
+            <button class="week-tab" onclick="app.setWeek(1)">Week 2</button>
+            <button class="week-tab" onclick="app.setWeek(2)">Week 3</button>
+            <button class="week-tab" onclick="app.setWeek(3)">Week 4</button>
+            <button class="week-tab" onclick="app.setWeek(4)">Week 5</button>
+            <button class="week-tab" onclick="app.setWeek(5)">Week 6</button>
+            <button class="week-tab" onclick="app.setWeek(6)">Week 7</button>
+            <button class="week-tab" onclick="app.setWeek(7)">Week 8</button>
+            <button class="week-tab" onclick="app.setWeek(8)">Week 9</button>
+            <button class="week-tab" onclick="app.setWeek(9)">Week 10</button>
+            <button class="week-tab" onclick="app.setWeek(10)">Week 11</button>
+            <button class="week-tab" onclick="app.setWeek(11)">Week 12</button>
+        </div>
+        <!-- Calendar Grid -->
+        <div class="schedule-grid" id="scheduleGrid">
+            <!-- Generated by JS -->
+        </div>
+        <!-- Detail Panel -->
+        <div class="detail-panel hidden" id="detailPanel">
+            <div class="detail-header">
+                <h2 id="detailDate"></h2>
+            </div>
+            <!-- View Mode Content -->
+            <div class="detail-mode-view">
+                <div class="detail-row">
+                    <span class="detail-label">テーマ/タイトル</span>
+                    <div class="detail-content" id="viewTitle"
+                        style="font-size:1.2rem; font-weight:bold; color:var(--primary);"></div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">目的</span>
+                    <div class="detail-content" id="viewPurpose"></div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">メニュー</span>
+                    <div class="detail-content" id="viewMenu"
+                        style="background:#f8f9fa; padding:10px; border-left:4px solid var(--primary);"></div>
+                </div>
+                <div class="detail-row" style="display:flex; gap:20px;">
+                    <div>
+                        <span class="detail-label">強度 (RPE)</span>
+                        <div class="detail-content" id="viewRpe"></div>
+                    </div>
+                    <div>
+                        <span class="detail-label">目安ペース</span>
+                        <div class="detail-content" id="viewPace"></div>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">ポイント</span>
+                    <div class="detail-content" id="viewPoints"></div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">補強</span>
+                    <div class="detail-content" id="viewStrength"></div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">注意点</span>
+                    <div class="detail-content" id="viewCaution" style="color:#d32f2f;"></div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">タグ</span>
+                    <div class="detail-content" id="viewTags"></div>
+                </div>
+            </div>
+            <!-- Edit Mode Content -->
+            <div class="detail-mode-edit">
+                <div class="edit-field highlight">
+                    <label>タイトル (例: 400mインターバル)</label>
+                    <input type="text" id="editTitle">
+                </div>
+                <div class="edit-field">
+                    <label>今日の目的</label>
+                    <input type="text" id="editPurpose">
+                </div>
+                <div class="edit-field highlight">
+                    <label>メニュー詳細 (改行可)</label>
+                    <textarea id="editMenu" rows="5"></textarea>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <div class="edit-field" style="flex:1;">
+                        <label>強度 RPE (1-10)</label>
+                        <select id="editRpe">
+                            <option value="1">1 (非常に楽)</option>
+                            <option value="3">3 (楽)</option>
+                            <option value="5">5 (普通)</option>
+                            <option value="7">7 (ややきつい)</option>
+                            <option value="9">9 (きつい)</option>
+                            <option value="10">10 (限界)</option>
+                        </select>
+                    </div>
+                    <div class="edit-field" style="flex:1;">
+                        <label>目安ペース</label>
+                        <input type="text" id="editPace">
+                    </div>
+                </div>
+                <div class="edit-field">
+                    <label>ポイント (箇条書き推奨)</label>
+                    <textarea id="editPoints" rows="3"></textarea>
+                </div>
+                <div class="edit-field">
+                    <label>補強</label>
+                    <input type="text" id="editStrength">
+                </div>
+                <div class="edit-field">
+                    <label>注意点</label>
+                    <input type="text" id="editCaution">
+                </div>
+                <div class="edit-field">
+                    <label>タグ選択</label>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;" id="editTagsContainer">
+                        <!-- Checkboxes generated by JS -->
+                    </div>
+                </div>
+                <button class="btn-save" onclick="app.saveCurrentDay()">保存する</button>
+            </div>
+        </div>
+        <footer style="margin-top: 50px; text-align: center; color: #999; font-size: 0.8rem; padding-bottom: 20px;">
+            &copy; 2026 Middle Distance Training Planner
+        </footer>
+    </div>
+    <!-- Import/Export Modal -->
+    <div id="ioModal" class="modal">
+        <div class="modal-content">
+            <h3>データの読み書き</h3>
+            <p>現在のデータをJSON形式で書き出したり、JSONを貼り付けて読み込むことができます。</p>
+            <textarea id="ioTextarea" rows="10" style="width:100%; font-family:monospace; font-size:12px;"></textarea>
+            <div class="modal-footer">
+                <button onclick="app.copyToClipboard()">コピー</button>
+                <button onclick="app.importFromTextarea()"
+                    style="background:var(--accent); color:white; border:none;">読み込んで適用</button>
+                <button onclick="document.getElementById('ioModal').classList.remove('show')" class="danger"
+                    style="margin-left:auto;">閉じる</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const TAG_OPTIONS = ['土台', '閾値', 'スピード持久', 'レースペース', '回復', '800m', '1500m', 'ドリル', 'テーパリング', 'LT', 'TT', 'スピード'];
+        const DAY_NAMES = ['月', '火', '水', '木', '金', '土', '日'];
+        function parseTimeToSec(s) {
+            if (!s) return null;
+            const str = String(s).trim();
+            if (!str) return null;
+            if (str.includes(':')) {
+                const [mPart, secPartRaw] = str.split(':');
+                const m = Number(mPart);
+                const sec = Number(secPartRaw);
+                if (!Number.isFinite(m) || !Number.isFinite(sec)) return null;
+                return m * 60 + sec;
+            }
+            const sec = Number(str);
+            return Number.isFinite(sec) ? sec : null;
+        }
+        function formatSec(sec) {
+            if (sec == null || !Number.isFinite(sec)) return '';
+            const m = Math.floor(sec / 60);
+            const s = sec - m * 60;
+            const sInt = Math.floor(s);
+            const dec = Math.round((s - sInt) * 10);
+            const s2 = String(sInt).padStart(2, '0');
+            return `${m}:${s2}.${dec}`;
+        }
+        function computeRepTime(dist, basisSec, basisDist, adjPer400Min, adjPer400Max) {
+            if (!basisSec) return null;
+            const base = basisSec * (dist / basisDist);
+            const scale = dist / 400;
+            const aMin = (adjPer400Min ?? 0) * scale;
+            const aMax = (adjPer400Max ?? adjPer400Min ?? 0) * scale;
+            const tMin = base + Math.min(aMin, aMax);
+            const tMax = base + Math.max(aMin, aMax);
+            if (Math.abs(tMax - tMin) < 0.15) return { single: tMin };
+            return { range: [tMin, tMax] };
+        }
+        function distLabel(m) {
+            if (m >= 1000) return `${m / 1000}km`;
+            return `${m}m`;
+        }
+        // Week 1-2: 基礎期
+        const week1_2 = [
+            { dayId: 0, title: 'Jog 8〜10km + 流し', purpose: '有酸素の土台づくり＋神経系を目覚めさせる（フォーム作り）', menu: 'Up：動的ストレッチ＋ドリル\nJog：8〜10km（E）\n流し：100m×4（リラックス）\nDown：ストレッチ', points: '・呼吸を乱さず一定で\n・流しは脱力（力まない）', rpe: 4, pace: 'E（楽に会話できる）', paceCalc: [], strength: '股関節/体幹 10分', caution: '疲労が強ければ距離を短縮', tags: ['土台', '回復', 'ドリル'] },
+            { dayId: 1, title: '1000m×4（R=2\'30）', purpose: '1500mに必要なスピード持久の土台（心肺＋脚）', menu: 'Up：Jog 2km＋ドリル＋流し100m×3\n本練習：1000m×4（R=2\'30）\nDown：Jog 2km', points: '・揃えるのが最優先\n・ラスト200でフォーム維持', rpe: 8, pace: '自動換算（1500RP基準：+5〜8秒/400）', paceCalc: [{ dist: 1000, basis: '1500', adjPer400Min: 5, adjPer400Max: 8 }], strength: '臀部/ハム軽め 2set', caution: '崩れるなら3本で終了OK', tags: ['スピード持久', '1500m', '土台'] },
+            { dayId: 2, title: '回復Jog 6〜8km + 補強', purpose: '前日の疲労回復（次の質を上げる）', menu: 'Jog：6〜8km（E）\nケア：ストレッチ/フォームローラー\n補強：体幹5分', points: '・心拍を上げない\n・接地を静かに', rpe: 3, pace: 'E', paceCalc: [], strength: '体幹5分', caution: '張りが強ければOFFでもOK', tags: ['回復', '土台'] },
+            { dayId: 3, title: '300m×6（R=3\'）', purpose: '800mのスピード刺激（神経＋フォーム）', menu: 'Up：Jog 2km＋ドリル＋流し80m×3\n本練習：300m×6（R=3\'）\nDown：Jog 1〜2km', points: '・1本目から出しすぎない\n・全本「同じ動き」で', rpe: 8, pace: '自動換算（800RP基準：±0〜-2秒/400）', paceCalc: [{ dist: 300, basis: '800', adjPer400Min: -2, adjPer400Max: 0 }], strength: '腸腰筋/臀部 2set', caution: 'フォームが崩れたら本数を減らす', tags: ['800m', 'レースペース', 'ドリル'] },
+            { dayId: 4, title: 'Jog 6km or OFF', purpose: '疲労管理（週末の持久系へつなぐ）', menu: '選択① Jog 6km（E）＋流し60m×2\n選択② 完全休養＋ストレッチ', points: '・明日を軽くする', rpe: 2, pace: 'E', paceCalc: [], strength: 'ストレッチ中心', caution: '睡眠優先', tags: ['回復'] },
+            { dayId: 5, title: '12kmビルドアップ', purpose: '有酸素強化＋後半上げる感覚（レース後半の粘り）', menu: 'Up：1〜2km\n12km：後半3kmをM〜T（きつすぎない）\nDown：ストレッチ', points: '・後半で呼吸が乱れすぎない範囲\n・ピッチ維持', rpe: 7, pace: '後半：M〜T', paceCalc: [], strength: '体幹3分＋臀部1set', caution: '風邪気味/貧血気味なら普通Jogに変更', tags: ['土台', '閾値', '1500m'] },
+            { dayId: 6, title: '完全休養', purpose: '完全回復（次週のレースペース週へ）', menu: '完全休養\n散歩20分＋ストレッチのみ（任意）', points: '・休むのも練習', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '違和感がある部位はケア', tags: ['回復'] },
+            { dayId: 7, title: 'Jog 8km + 流し', purpose: '有酸素維持と調整（翌日のポイントに備える）', menu: 'Up：動的ストレッチ＋流し60m×2\nJog：8km（E〜M手前）\n流し：100m×4\nDown：補強10分', points: '・流しは軽く速く\n・疲労を残さない', rpe: 4, pace: 'E〜M手前', paceCalc: [], strength: '股関節（クラムシェル/ヒップリフト）各2set', caution: '脚が重いなら6kmに短縮', tags: ['土台', '回復', 'ドリル'] },
+            { dayId: 8, title: '600+400+300 ×2（セット）', purpose: 'ペース感覚の定着＋乳酸耐性（1500後半〜800前半に慣れる）', menu: 'Up：Jog 2km＋ドリル＋流し80m×3\n本練習：〔600（1500RP）＋400（中間）＋300（800RP）〕×2\nレスト：各90秒 / セット間4分\nDown：Jog 2km', points: '・600は突っ込みすぎない\n・後半ほどフォームを丁寧に', rpe: 8, pace: '自動換算（600=1500RP / 400=中間 / 300=800RP）', paceCalc: [{ dist: 600, basis: '1500', adjPer400Min: 0, adjPer400Max: 0 }, { dist: 400, basis: '1500', adjPer400Min: -2, adjPer400Max: 2 }, { dist: 300, basis: '800', adjPer400Min: 0, adjPer400Max: 0 }], strength: 'ふくらはぎ/ハム軽め 2set', caution: '崩れるなら2セット目短縮OK', tags: ['レースペース', 'スピード持久', '1500m', '800m'] },
+            { dayId: 9, title: '回復Jog 6〜8km', purpose: '回復（疲労を抜いて次のポイントへ）', menu: 'Jog：6〜8km（E）\nケア：ストレッチ＋温冷交代（任意）', points: '・会話できる強度', rpe: 3, pace: 'E', paceCalc: [], strength: '体幹合計5分', caution: '張りが強いならOFF', tags: ['回復', '土台'] },
+            { dayId: 10, title: '200m×8（つなぎJog）', purpose: '神経刺激（速く動かす感覚）＋ピッチ維持', menu: 'Up：Jog 2km＋ドリル＋流し80m×3\n本練習：200m×8（200m jog）\nDown：Jog 1〜2km', points: '・余裕ある速さで揃える\n・肩の力を抜く', rpe: 7, pace: '自動換算（200=800RP〜やや速め）', paceCalc: [{ dist: 200, basis: '800', adjPer400Min: -2, adjPer400Max: 0 }], strength: '腸腰筋/臀部 2set', caution: '寒い日はUp長め', tags: ['スピード持久', '800m', 'ドリル'] },
+            { dayId: 11, title: 'Jog 6km or OFF', purpose: '疲労管理（週末の1000mへ備える）', menu: '選択① Jog 6km（E）＋流し60m×2\n選択② 完全休養＋ストレッチ', points: '・軽さ最優先', rpe: 2, pace: 'E', paceCalc: [], strength: 'ストレッチ中心', caution: '疲労が強いならOFF', tags: ['回復'] },
+            { dayId: 12, title: '1000m×3（R=3分）', purpose: '1500mレースペース定着（心肺＋メンタル）', menu: 'Up：Jog 2km＋ドリル＋流し100m×3\n本練習：1000m×3（R=3分）\nDown：Jog 2km', points: '・1本目抑えて揃える\n・ラスト200でフォーム維持', rpe: 8, pace: '自動換算（1000=1500RP）', paceCalc: [{ dist: 1000, basis: '1500', adjPer400Min: 0, adjPer400Max: 0 }], strength: '補強は軽め', caution: '疲労が残るなら×2に減らす', tags: ['レースペース', '1500m', '閾値'] },
+            { dayId: 13, title: '完全休養', purpose: '完全回復（次週のレース想定へ）', menu: '完全休養\n散歩20〜30分＋ストレッチ（任意）', points: '・休養と補給（炭水化物＋鉄）', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '違和感があれば早めにケア', tags: ['回復'] }
+        ];
+        // フェーズ②（Week 3-8）: 1500m地獄ゾーン突破
+        function generatePhase2Week(weekOffset) {
+            const base = weekOffset * 7;
+            return [
+                { dayId: base + 0, title: 'Eラン 8〜10km', purpose: '有酸素ベース維持（翌日の勝負練に備える）', menu: 'Jog：8〜10km（E）\n流し：100m×3', points: '・会話できるペース\n・脚を軽く保つ', rpe: 4, pace: 'E', paceCalc: [], strength: '腸腰筋/殿筋 15分', caution: '疲労が残るなら6kmに短縮', tags: ['土台', '回復', '1500m'] },
+                { dayId: base + 1, title: '400m×6（R=90″）【勝負練①】', purpose: '1500mペース反復（速いけど余裕が理想）', menu: 'Up：Jog 2km＋ドリル＋流し100m×4\n本練習：400m×6（63-64秒）R=90″\nDown：Jog 2km', points: '・"速いけど余裕"を体感\n・6本完遂が目標', rpe: 9, pace: '63-64秒/400m（目標1500m 4:00基準）', paceCalc: [{ dist: 400, basis: '1500', adjPer400Min: -2, adjPer400Max: -1 }], strength: 'ハム軽めケア', caution: 'フォーム崩れたら即中止', tags: ['1500m', 'レースペース', 'スピード持久'] },
+                { dayId: base + 2, title: '回復Jog 6km', purpose: '完全回復（木のLTへつなぐ）', menu: 'Jog：6km（E）\nストレッチ＋フォームローラー', points: '・心拍を上げない', rpe: 2, pace: 'E', paceCalc: [], strength: '体幹5分', caution: '張りが強ければOFF', tags: ['回復'] },
+                { dayId: base + 3, title: '2000m×2（LT）', purpose: '閾値強化（1500m後半の粘り）', menu: 'Up：Jog 2km＋ドリル＋流し\n本練習：2000m×2（6\'10前後）R=5分\nDown：Jog 2km', points: '・きつすぎない範囲で\n・呼吸リズム維持', rpe: 8, pace: '6\'10前後/2000m（3\'05/km）', paceCalc: [], strength: '臀部/ハム 2set', caution: '疲労強いなら1本で終了', tags: ['閾値', 'LT', '1500m'] },
+                { dayId: base + 4, title: '調整Jog 5〜6km', purpose: '疲労管理（土の分割走へ備える）', menu: 'Jog：5〜6km（E）\n流し：60m×2（任意）', points: '・軽さ最優先', rpe: 2, pace: 'E', paceCalc: [], strength: 'ストレッチ中心', caution: '眠い/重いならOFF', tags: ['回復'] },
+                { dayId: base + 5, title: '(1000m+500m)×2【勝負練②】', purpose: '分割・変化走（1500mシミュレーション）', menu: 'Up：Jog 2km＋ドリル＋流し100m×4\n本練習：\n1000m：2\'42-2\'44\n500m：1\'17-1\'18\nR=4分（セット間）\nDown：Jog 2km', points: '・1000は抑えて入る\n・500で追い込む', rpe: 9, pace: '1000m=2\'42-44 / 500m=1\'17-18', paceCalc: [{ dist: 1000, basis: '1500', adjPer400Min: 1, adjPer400Max: 3 }, { dist: 500, basis: '1500', adjPer400Min: -1, adjPer400Max: 0 }], strength: 'ケア優先', caution: '2セット目が崩れたら1セットで終了', tags: ['1500m', 'レースペース', 'スピード持久'] },
+                { dayId: base + 6, title: '完全休養', purpose: '完全回復（次週へ）', menu: '完全休養\nストレッチのみ', points: '・睡眠と補給（炭水化物＋鉄）', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '違和感があれば早めにケア', tags: ['回復'] }
+            ];
+        }
+        // フェーズ③（Week 9-12）: 4分の身体を完成させる
+        function generatePhase3Week(weekOffset) {
+            const base = weekOffset * 7;
+            const isWeek12 = weekOffset === 11; // Week 12はテーパリング
+            if (isWeek12) {
+                return [
+                    { dayId: base + 0, title: '軽Jog 5km', purpose: '疲労を抜く（テーパリング）', menu: 'Jog：5km（E）\n流し：100m×2', points: '・脚を軽く', rpe: 3, pace: 'E', paceCalc: [], strength: '股関節5分', caution: '', tags: ['回復', 'テーパリング'] },
+                    { dayId: base + 1, title: '300m×2（刺激）', purpose: 'スピード感覚維持（疲労は残さない）', menu: 'Up：Jog 1.5km＋流し\n本練習：300m×2（レスト長め）\nDown：Jog 1km', points: '・気持ちよく終える', rpe: 6, pace: '41-42秒', paceCalc: [{ dist: 300, basis: '1500', adjPer400Min: -4, adjPer400Max: -3 }], strength: 'なし', caution: '張りが出たら即中止', tags: ['1500m', 'テーパリング', 'スピード'] },
+                    { dayId: base + 2, title: '完全休養', purpose: '疲労ゼロ化', menu: '完全休養＋ストレッチ', points: '・睡眠最優先', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '', tags: ['回復', 'テーパリング'] },
+                    { dayId: base + 3, title: '流し×3のみ', purpose: '神経系の最終調整', menu: 'Up：Jog 1.5km\n流し：150m×3（完全回復）\nDown：Jog 1km', points: '・速さより軽さ', rpe: 4, pace: 'リラックス', paceCalc: [], strength: 'なし', caution: '', tags: ['ドリル', 'テーパリング'] },
+                    { dayId: base + 4, title: '完全休養', purpose: '本番前日', menu: '完全休養\nストレッチのみ', points: '・炭水化物しっかり', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '不安でも追い込まない', tags: ['回復', 'テーパリング'] },
+                    { dayId: base + 5, title: '本番（1500m）', purpose: '4分切り達成', menu: 'アップ：Jog 2km＋ドリル＋流し100m×4\nレース：1500m\n【想定ペース】\n400：62-63\n800：2\'05\n1200：3\'10\nラスト300：45秒以内', points: '・冷静な1周目が鍵\n・800を2\'03で突っ込むと9割沈む', rpe: 10, pace: '本番', paceCalc: [], strength: 'なし', caution: '体調不良は医療/指導者判断', tags: ['1500m', 'レースペース'] },
+                    { dayId: base + 6, title: '回復Jog or OFF', purpose: '回復・次につなげる', menu: '選択① Jog 20分（E）\n選択② 完全休養', points: '・痛みチェック', rpe: 2, pace: 'E', paceCalc: [], strength: 'ストレッチ', caution: '痛みがあれば走らない', tags: ['回復'] }
+                ];
+            }
+            return [
+                { dayId: base + 0, title: 'Jog 7〜8km', purpose: '有酸素ベース維持', menu: 'Jog：7〜8km（E）\n流し：100m×3', points: '・会話できるペース', rpe: 4, pace: 'E', paceCalc: [], strength: '腸腰筋/殿筋 15分', caution: '', tags: ['土台', '回復', '1500m'] },
+                { dayId: base + 1, title: '500m×3 + 300m×2【勝負練①】', purpose: '1500m分割（4分の身体を作る）', menu: 'Up：Jog 2km＋ドリル＋流し100m×4\n本練習：\n500m×3（1\'18-1\'19）R=3分\n300m×2（41-42秒）R=3分\nDown：Jog 2km', points: '・500は揃える\n・300で追い込む', rpe: 9, pace: '500m=1\'18-19 / 300m=41-42', paceCalc: [{ dist: 500, basis: '1500', adjPer400Min: -1, adjPer400Max: 0 }, { dist: 300, basis: '1500', adjPer400Min: -4, adjPer400Max: -3 }], strength: 'ハム軽めケア', caution: '崩れたら本数削減', tags: ['1500m', 'レースペース', 'スピード持久'] },
+                { dayId: base + 2, title: '回復Jog 6km', purpose: '完全回復', menu: 'Jog：6km（E）\nストレッチ＋フォームローラー', points: '・心拍を上げない', rpe: 2, pace: 'E', paceCalc: [], strength: '体幹5分', caution: '張りが強ければOFF', tags: ['回復'] },
+                { dayId: base + 3, title: '200m×6（スピード）【勝負練②】', purpose: 'スピード刺激（神経系強化）', menu: 'Up：Jog 2km＋ドリル＋流し80m×4\n本練習：200m×6（27-28秒）完全回復\n流し：150m×3\nDown：Jog 1.5km', points: '・完全回復で質を出す\n・フォーム重視', rpe: 8, pace: '27-28秒/200m', paceCalc: [{ dist: 200, basis: '1500', adjPer400Min: -8, adjPer400Max: -7 }], strength: '臀部 2set', caution: '', tags: ['スピード', '1500m', 'ドリル'] },
+                { dayId: base + 4, title: '調整Jog 5km', purpose: '疲労管理（土のTTへ備える）', menu: 'Jog：5km（E）\n流し：60m×2', points: '・軽さ最優先', rpe: 2, pace: 'E', paceCalc: [], strength: 'ストレッチ中心', caution: '', tags: ['回復'] },
+                { dayId: base + 5, title: '1200m TT or レース', purpose: '現状確認（3\'08切り=GOサイン）', menu: 'Up：Jog 2km＋ドリル＋流し100m×4\n本番：1200m TT\n【目標】3\'08切り\nDown：Jog 2km', points: '・3\'08切りで4分切りの可能性あり\n・冷静に入る', rpe: 10, pace: 'TT（3\'08切り目標）', paceCalc: [], strength: 'なし（ケア優先）', caution: '疲労が強い場合は1000mに短縮', tags: ['1500m', 'TT', 'レースペース'] },
+                { dayId: base + 6, title: '完全休養', purpose: '完全回復', menu: '完全休養\nストレッチのみ', points: '・睡眠と補給', rpe: 1, pace: '-', paceCalc: [], strength: 'なし', caution: '', tags: ['回復'] }
+            ];
+        }
+        // 全84日分を生成
+        const DEFAULT_PLAN = [
+            ...week1_2,
+            ...Array.from({ length: 6 }, (_, i) => generatePhase2Week(2 + i)).flat(),
+            ...Array.from({ length: 4 }, (_, i) => generatePhase3Week(8 + i)).flat()
+        ];
+        class App {
+            constructor() {
+                this.data = {
+                    startDate: new Date().toISOString().split('T')[0],
+                    targets: { t1500: '', t800: '' },
+                    plan: JSON.parse(JSON.stringify(DEFAULT_PLAN))
+                };
+                this.state = {
+                    currentWeek: 0,
+                    selectedDayId: null,
+                    isEditMode: false,
+                    filters: []
+                };
+                this.el = {
+                    grid: document.getElementById('scheduleGrid'),
+                    detail: document.getElementById('detailPanel'),
+                    tabs: document.getElementById('weekTabs'),
+                    startDate: document.getElementById('startDateInput'),
+                    modeSwitch: document.getElementById('modeSwitch'),
+                    filterContainer: document.getElementById('filterContainer'),
+                    modal: document.getElementById('ioModal'),
+                    ioText: document.getElementById('ioTextarea'),
+                    t1500: document.getElementById('target1500Input'),
+                    t800: document.getElementById('target800Input')
+                };
+                this.init();
+            }
+            init() {
+                this.loadFromStorage();
+                this.renderFilters();
+                this.renderTagsInputs();
+                this.setWeek(0);
+                this.el.startDate.value = this.data.startDate;
+                if (this.el.t1500) this.el.t1500.value = this.data.targets?.t1500 || '';
+                if (this.el.t800) this.el.t800.value = this.data.targets?.t800 || '';
+                this.el.startDate.addEventListener('change', (e) => {
+                    this.data.startDate = e.target.value;
+                    this.saveToStorage();
+                    this.renderGrid();
+                    if (this.state.selectedDayId !== null) this.renderDetail(this.state.selectedDayId);
+                });
+                this.el.modeSwitch.addEventListener('change', (e) => {
+                    this.state.isEditMode = e.target.checked;
+                    this.el.detail.classList.remove('mode-view', 'mode-edit');
+                    this.el.detail.classList.add(this.state.isEditMode ? 'mode-edit' : 'mode-view');
+                    if (this.state.selectedDayId !== null) this.loadEditForm(this.state.selectedDayId);
+                });
+                if (this.el.t1500) {
+                    this.el.t1500.addEventListener('change', (e) => {
+                        this.data.targets.t1500 = e.target.value.trim();
+                        this.saveToStorage();
+                        if (this.state.selectedDayId !== null) this.renderDetail(this.state.selectedDayId);
+                        this.renderGrid();
+                    });
+                }
+                if (this.el.t800) {
+                    this.el.t800.addEventListener('change', (e) => {
+                        this.data.targets.t800 = e.target.value.trim();
+                        this.saveToStorage();
+                        if (this.state.selectedDayId !== null) this.renderDetail(this.state.selectedDayId);
+                        this.renderGrid();
+                    });
+                }
+            }
+            loadFromStorage() {
+                const saved = localStorage.getItem('md_training_app_v2');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        this.data = parsed;
+                        if (!this.data.plan || this.data.plan.length !== 84) {
+                            this.data.plan = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+                        }
+                        if (!this.data.targets) this.data.targets = { t1500: '', t800: '' };
+                    } catch (e) {
+                        console.error('Failed to load data', e);
+                    }
+                }
+            }
+            saveToStorage() {
+                localStorage.setItem('md_training_app_v2', JSON.stringify(this.data));
+            }
+            resetData() {
+                if (!confirm('全ての入力データを初期化します。よろしいですか？')) return;
+                this.data.plan = JSON.parse(JSON.stringify(DEFAULT_PLAN));
+                this.data.startDate = new Date().toISOString().split('T')[0];
+                this.data.targets = { t1500: '', t800: '' };
+                this.el.startDate.value = this.data.startDate;
+                if (this.el.t1500) this.el.t1500.value = '';
+                if (this.el.t800) this.el.t800.value = '';
+                this.saveToStorage();
+                this.renderGrid();
+                this.el.detail.classList.add('hidden');
+                this.state.selectedDayId = null;
+            }
+            getBasisSecs() {
+                const t1500 = parseTimeToSec(this.data.targets?.t1500);
+                const t800 = parseTimeToSec(this.data.targets?.t800);
+                return { t1500, t800 };
+            }
+            buildAutoPaceText(dayData) {
+                const { t1500, t800 } = this.getBasisSecs();
+                const lines = [];
+                if (!dayData.paceCalc || dayData.paceCalc.length === 0) return '';
+                for (const entry of dayData.paceCalc) {
+                    const basis = entry.basis;
+                    const basisSec = basis === '1500' ? t1500 : t800;
+                    const basisDist = basis === '1500' ? 1500 : 800;
+                    if (!basisSec) {
+                        lines.push(`${distLabel(entry.dist)}：目標タイム未入力（${basis}m）`);
+                        continue;
+                    }
+                    const res = computeRepTime(entry.dist, basisSec, basisDist, entry.adjPer400Min, entry.adjPer400Max);
+                    if (!res) continue;
+                    if (res.single != null) {
+                        lines.push(`${distLabel(entry.dist)}：${formatSec(res.single)}`);
+                    } else if (res.range) {
+                        lines.push(`${distLabel(entry.dist)}：${formatSec(res.range[0])} 〜 ${formatSec(res.range[1])}`);
+                    }
+                }
+                return lines.join('\n');
+            }
+            setWeek(weekIndex) {
+                this.state.currentWeek = weekIndex;
+                const tabs = this.el.tabs.querySelectorAll('.week-tab');
+                tabs.forEach((t, i) => t.classList.toggle('active', i === weekIndex));
+                this.renderGrid();
+            }
+            renderGrid() {
+                this.el.grid.innerHTML = '';
+                const startDayIndex = this.state.currentWeek * 7;
+                const endDayIndex = startDayIndex + 7;
+                const baseDate = new Date(this.data.startDate);
+                for (let i = startDayIndex; i < endDayIndex; i++) {
+                    const dayData = this.data.plan[i];
+                    const currentDate = new Date(baseDate);
+                    currentDate.setDate(baseDate.getDate() + i);
+                    const dateStr = `${currentDate.getMonth() + 1}/${currentDate.getDate()}`;
+                    const dayName = DAY_NAMES[i % 7];
+                    const isToday = this.isToday(currentDate);
+                    const el = document.createElement('div');
+                    el.className = `day-card ${isToday ? 'today' : ''} ${this.state.selectedDayId === i ? 'selected' : ''}`;
+                    if (this.state.filters.length > 0 && !dayData.tags.some(t => this.state.filters.includes(t))) {
+                        el.style.opacity = '0.3';
+                    }
+                    el.innerHTML = `
+        <div class="day-header">
+          <span>Day ${i + 1} (${dayName})</span>
+          <span>${dateStr}</span>
+        </div>
+        <div class="day-title">${dayData.title || '(未定)'}</div>
+        <div class="day-purpose">${dayData.purpose || ''}</div>
+        <div class="day-tags">
+          ${dayData.tags.map(t => `<span class="tag ${t === '回復' ? 'tag-rest' : ''} ${t === 'レースペース' ? 'tag-race' : ''}">${t}</span>`).join('')}
+        </div>
+      `;
+                    el.onclick = () => this.selectDay(i);
+                    this.el.grid.appendChild(el);
+                }
+            }
+            renderFilters() {
+                this.el.filterContainer.innerHTML = '';
+                TAG_OPTIONS.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'filter-chip';
+                    span.textContent = tag;
+                    span.onclick = () => {
+                        span.classList.toggle('active');
+                        if (span.classList.contains('active')) this.state.filters.push(tag);
+                        else this.state.filters = this.state.filters.filter(t => t !== tag);
+                        this.renderGrid();
+                    };
+                    this.el.filterContainer.appendChild(span);
+                });
+            }
+            renderTagsInputs() {
+                const container = document.getElementById('editTagsContainer');
+                container.innerHTML = '';
+                TAG_OPTIONS.forEach(tag => {
+                    const label = document.createElement('label');
+                    label.style.display = 'flex';
+                    label.style.alignItems = 'center';
+                    label.style.gap = '4px';
+                    label.style.marginRight = '10px';
+                    label.style.fontWeight = 'normal';
+                    label.style.cursor = 'pointer';
+                    label.innerHTML = `<input type="checkbox" name="editTags" value="${tag}">${tag}`;
+                    container.appendChild(label);
+                });
+            }
+            isToday(dateObj) {
+                const now = new Date();
+                return dateObj.getDate() === now.getDate() &&
+                    dateObj.getMonth() === now.getMonth() &&
+                    dateObj.getFullYear() === now.getFullYear();
+            }
+            scrollToToday() {
+                const start = new Date(this.data.startDate);
+                const now = new Date();
+                start.setHours(0, 0, 0, 0);
+                now.setHours(0, 0, 0, 0);
+                const diffDays = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+                if (diffDays >= 0 && diffDays < 84) {
+                    const targetWeek = Math.floor(diffDays / 7);
+                    this.setWeek(targetWeek);
+                    this.selectDay(diffDays);
+                    this.el.detail.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('今日の日付はプラン期間外です。開始日を確認してください。');
+                }
+            }
+            selectDay(dayIndex) {
+                this.state.selectedDayId = dayIndex;
+                const cards = this.el.grid.querySelectorAll('.day-card');
+                cards.forEach((c, idx) => {
+                    const gridDayStart = this.state.currentWeek * 7;
+                    const currentId = gridDayStart + idx;
+                    c.classList.toggle('selected', currentId === dayIndex);
+                });
+                this.el.detail.classList.remove('hidden');
+                this.el.detail.classList.remove('mode-view', 'mode-edit');
+                this.el.detail.classList.add(this.state.isEditMode ? 'mode-edit' : 'mode-view');
+                this.renderDetail(dayIndex);
+                this.loadEditForm(dayIndex);
+            }
+            renderDetail(dayIndex) {
+                const d = this.data.plan[dayIndex];
+                const baseDate = new Date(this.data.startDate);
+                baseDate.setDate(baseDate.getDate() + dayIndex);
+                const dateStr = `${baseDate.getFullYear()}/${baseDate.getMonth() + 1}/${baseDate.getDate()}`;
+                document.getElementById('detailDate').textContent = `${dateStr} (Day ${dayIndex + 1})`;
+                document.getElementById('viewTitle').textContent = d.title;
+                document.getElementById('viewPurpose').textContent = d.purpose;
+                document.getElementById('viewMenu').textContent = d.menu;
+                document.getElementById('viewRpe').textContent = d.rpe;
+                const auto = this.buildAutoPaceText(d);
+                const paceText = auto ? `${d.pace || ''}\n\n【自動換算】\n${auto}` : (d.pace || '');
+                document.getElementById('viewPace').textContent = paceText;
+                document.getElementById('viewPoints').textContent = d.points;
+                document.getElementById('viewStrength').textContent = d.strength;
+                document.getElementById('viewCaution').textContent = d.caution;
+                document.getElementById('viewTags').innerHTML = d.tags.map(t => `<span class="tag">${t}</span>`).join(' ');
+            }
+            loadEditForm(dayIndex) {
+                const d = this.data.plan[dayIndex];
+                document.getElementById('editTitle').value = d.title || '';
+                document.getElementById('editPurpose').value = d.purpose || '';
+                document.getElementById('editMenu').value = d.menu || '';
+                document.getElementById('editRpe').value = d.rpe || 5;
+                document.getElementById('editPace').value = d.pace || '';
+                document.getElementById('editPoints').value = d.points || '';
+                document.getElementById('editStrength').value = d.strength || '';
+                document.getElementById('editCaution').value = d.caution || '';
+                const checkboxes = document.querySelectorAll('input[name="editTags"]');
+                checkboxes.forEach(cb => {
+                    cb.checked = (d.tags || []).includes(cb.value);
+                });
+            }
+            saveCurrentDay() {
+                if (this.state.selectedDayId === null) return;
+                const id = this.state.selectedDayId;
+                const tags = [];
+                document.querySelectorAll('input[name="editTags"]:checked').forEach(cb => tags.push(cb.value));
+                const updated = {
+                    ...this.data.plan[id],
+                    dayId: id,
+                    title: document.getElementById('editTitle').value,
+                    purpose: document.getElementById('editPurpose').value,
+                    menu: document.getElementById('editMenu').value,
+                    points: document.getElementById('editPoints').value,
+                    rpe: Number(document.getElementById('editRpe').value),
+                    pace: document.getElementById('editPace').value,
+                    strength: document.getElementById('editStrength').value,
+                    caution: document.getElementById('editCaution').value,
+                    tags
+                };
+                this.data.plan[id] = updated;
+                this.saveToStorage();
+                this.renderGrid();
+                this.renderDetail(id);
+                alert('保存しました');
+            }
+            showExportModal() {
+                this.el.modal.classList.add('show');
+                this.el.ioText.value = JSON.stringify(this.data, null, 2);
+            }
+            copyToClipboard() {
+                this.el.ioText.select();
+                document.execCommand('copy');
+                alert('クリップボードにコピーしました');
+            }
+            importFromTextarea() {
+                try {
+                    const json = this.el.ioText.value;
+                    const parsed = JSON.parse(json);
+                    if (!parsed.plan || !Array.isArray(parsed.plan)) throw new Error('Invalid format');
+                    if (confirm('現在のデータを上書きして読み込みますか？')) {
+                        this.data = parsed;
+                        if (!this.data.targets) this.data.targets = { t1500: '', t800: '' };
+                        this.saveToStorage();
+                        this.el.startDate.value = this.data.startDate;
+                        if (this.el.t1500) this.el.t1500.value = this.data.targets.t1500 || '';
+                        if (this.el.t800) this.el.t800.value = this.data.targets.t800 || '';
+                        this.renderGrid();
+                        this.el.modal.classList.remove('show');
+                        alert('読み込み完了');
+                    }
+                } catch (e) {
+                    alert('JSONデータの読み込みに失敗しました。形式を確認してください。');
+                }
+            }
+        }
+        const app = new App();
+    </script>
+</body>
+</html>                    
+                        
+                        
